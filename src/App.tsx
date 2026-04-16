@@ -149,14 +149,26 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-body flex items-center justify-center p-4 md:p-8 font-sans text-charcoal">
+    <div className="min-h-screen bg-bg-body flex flex-col items-center p-4 md:p-6 font-sans text-charcoal">
+      {/* Botón de Exportación (FUERA del div del documento para evitar problemas en PDF) */}
+      <div className="w-full max-w-[960px] flex justify-end mb-4 no-print">
+        <button 
+          onClick={handleExportPDF}
+          disabled={isExporting}
+          className="bg-maize-gold hover:bg-deep-amber text-matte-black font-bold py-1.5 px-4 rounded shadow-lg transition-all flex items-center gap-2 text-[12px] disabled:opacity-50"
+        >
+          <FileDown size={14} strokeWidth={3} />
+          {isExporting ? 'GENERANDO...' : 'EXPORTAR PDF'}
+        </button>
+      </div>
+
       {/* Contenedor del Documento */}
       <div 
         id="document-content" 
-        className="bg-white w-full max-w-[960px] min-h-[720px] p-8 rounded-lg shadow-2xl relative flex flex-col"
+        className="bg-white w-full max-w-[800px] p-6 md:p-10 rounded shadow-2xl flex flex-col"
       >
         {/* Cabecera */}
-        <div className="header border-b-2 border-maize-gold pb-4 mb-4 flex justify-between items-start">
+        <div className="header border-b-2 border-maize-gold pb-3 mb-4 flex justify-between items-start">
           <div className="brand-box">
             <h1 className="text-3xl font-black tracking-tighter text-matte-black uppercase leading-none">Maíz Urbano</h1>
             <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mt-1">Solicitud de Suministros Operativos</p>
@@ -172,12 +184,12 @@ export default function App() {
         </div>
 
         {/* Grid de Categorías */}
-        <div className="grid-container grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow overflow-hidden mb-4">
+        <div className="grid-container grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           {(Object.entries(groupedData) as [string, { items: typeof rawData, subtotals: Record<string, number> }][]).map(([category, data], catIdx) => (
-            <div key={category} className="category-section border border-border-color rounded overflow-hidden flex flex-col h-fit break-inside-avoid">
+            <div key={category} className="category-section border border-border-color rounded overflow-hidden flex flex-col h-fit break-inside-avoid shadow-sm">
               <div className="category-header bg-charcoal text-maize-gold px-3 py-1.5 text-[11px] font-bold uppercase flex justify-between items-center">
-                <span>{category}</span>
-                <span className="text-[9px] opacity-80">{data.items.length} ÍTEMS</span>
+                <span className="truncate mr-2">{category}</span>
+                <span className="text-[9px] opacity-80 whitespace-nowrap uppercase">{data.items.length} ÍTEMS</span>
               </div>
               <table className="data-table w-full border-collapse text-[11px]">
                 <thead>
@@ -189,9 +201,9 @@ export default function App() {
                 </thead>
                 <tbody>
                   {data.items.map((item, idx) => (
-                    <tr key={idx} className="border-b border-[#f0f0f0] last:border-0">
+                    <tr key={idx} className="border-b border-[#f0f0f0] last:border-0 hover:bg-gray-50">
                       <td className="px-3 py-1">{item.producto}</td>
-                      <td className="qty-cell px-3 py-1">{item.cantidad.toFixed(1)}</td>
+                      <td className="qty-cell px-3 py-1 font-bold">{item.cantidad.toFixed(1)}</td>
                       <td className="px-3 py-1">{item.unidad}</td>
                     </tr>
                   ))}
@@ -201,47 +213,35 @@ export default function App() {
           ))}
         </div>
 
-        {/* Resumen Total (Opcional, pero lo mantenemos compacto) */}
-        <div className="grand-summary border border-border-color rounded bg-gray-50 p-3 mb-4 break-inside-avoid">
-          <div className="text-[10px] font-bold text-gray-500 uppercase mb-2">Resumen de Volúmenes</div>
-          <div className="flex flex-wrap gap-4">
+        {/* Resumen Total */}
+        <div className="grand-summary border border-border-color rounded bg-gray-50 p-3 mb-6 break-inside-avoid">
+          <div className="text-[10px] font-bold text-gray-400 uppercase mb-2 tracking-wide">Resumen Total de Volúmenes (Artículos: {totalGlobalItems})</div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             {Object.entries(grandTotals).map(([unit, qty]) => (
-              <div key={unit} className="flex items-baseline gap-1">
-                <span className="text-sm font-black text-charcoal">{qty}</span>
-                <span className="text-[9px] font-bold text-success uppercase">{unit}</span>
+              <div key={unit} className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black text-charcoal leading-none">{qty}</span>
+                <span className="text-[10px] font-bold text-success uppercase">{unit}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Firmas */}
-        <div className="doc-footer border-t border-border-color pt-4 mt-auto break-inside-avoid">
+        <div className="doc-footer border-t border-border-color pt-6 mt-4 break-inside-avoid">
           <div className="signatures flex justify-between gap-10">
             <div className="sig-box flex-1 text-center">
-              <div className="border-t border-charcoal pt-1 text-[10px] font-bold uppercase">SOLICITA: JUAN PÉREZ</div>
-              <div className="text-[9px] text-gray-500 uppercase">Jefe de Operaciones</div>
+              <div className="border-t border-charcoal pt-1.5 text-[11px] font-bold uppercase tracking-tight">SOLICITA: JUAN PÉREZ</div>
+              <div className="text-[10px] text-gray-500 uppercase tracking-wide">Jefe de Operaciones</div>
             </div>
             <div className="sig-box flex-1 text-center">
-              <div className="border-t border-charcoal pt-1 text-[10px] font-bold uppercase">VALIDA: MARÍA GARCÍA</div>
-              <div className="text-[9px] text-gray-500 uppercase">Gerente de Planta</div>
+              <div className="border-t border-charcoal pt-1.5 text-[11px] font-bold uppercase tracking-tight">VALIDA: MARÍA GARCÍA</div>
+              <div className="text-[10px] text-gray-500 uppercase tracking-wide">Gerente de Planta</div>
             </div>
             <div className="sig-box flex-1 text-center">
-              <div className="border-t border-charcoal pt-1 text-[10px] font-bold uppercase">AUTORIZA: LUIS TORRES</div>
-              <div className="text-[9px] text-gray-500 uppercase">Dirección General</div>
+              <div className="border-t border-charcoal pt-1.5 text-[11px] font-bold uppercase tracking-tight">AUTORIZA: LUIS TORRES</div>
+              <div className="text-[10px] text-gray-500 uppercase tracking-wide">Dirección General</div>
             </div>
           </div>
-        </div>
-
-        {/* Botón de Exportación */}
-        <div className="action-bar absolute bottom-8 right-8 no-print">
-          <button 
-            onClick={handleExportPDF}
-            disabled={isExporting}
-            className="btn-export bg-maize-gold hover:bg-deep-amber text-matte-black font-bold py-2 px-5 rounded shadow-lg transition-all flex items-center gap-2 text-[13px] disabled:opacity-50"
-          >
-            <FileDown size={14} strokeWidth={3} />
-            {isExporting ? 'GENERANDO...' : 'EXPORTAR PDF'}
-          </button>
         </div>
       </div>
     </div>
