@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maize-gold: #F2B21A;
+  --color-deep-amber: #D88F08;
+  --color-charcoal: #1A1A1A;
+  --color-matte-black: #000000;
+  --color-border-color: #E0E0E0;
+  --color-bg-body: #F4F4F7;
+  --color-success: #2E7D32;
+  --font-sans: 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-body text-charcoal font-sans;
+  }
+}
+
+.qty-cell {
+  @apply font-bold text-center bg-[#fffdf5] border-x border-border-color;
+}

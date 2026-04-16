@@ -1,0 +1,6 @@
+{
+  "name": "Maíz Urbano - Solicitud de Insumos",
+  "description": "Sistema de gestión y exportación de solicitudes de insumos para Maíz Urbano con generación de folios automáticos y exportación a PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
